@@ -95,7 +95,7 @@ tailscale-socks upgrade         # replace the binary and the helpers with the la
 tailscale-socks --help          # also: run --help
 ```
 
-`run` takes the parameters below. The other two report, so they take almost nothing: `status` accepts `--hostname`, `--state-dir`, `--auth-key` and `--verbose`, the ones that say which node to join, and `config` accepts none at all — it prints what a `run` would resolve from the environment and the `.env` files.
+`run` takes the parameters below. `status` and `config` only report, so they take almost nothing: `status` accepts `--hostname`, `--state-dir`, `--auth-key` and `--verbose`, the ones that say which node to join, and `config` accepts none at all — it prints what a `run` would resolve from the environment and the `.env` files. `upgrade` takes none either.
 
 ## Parameters
 

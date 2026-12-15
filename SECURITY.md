@@ -39,4 +39,4 @@ The latest tagged release. There are no maintenance branches: fixes go to `main`
 
 ## Dependencies
 
-`make vuln` runs `govulncheck` over the module tree. CI runs it on every push and pull request, and weekly on a schedule so advisories published after the last commit are still caught. Dependabot opens grouped PRs for direct Go dependencies and GitHub Actions.
+`make vuln` runs `govulncheck` over the module tree. CI runs it on every push and pull request, and weekly on a schedule so advisories published after the last commit are still caught. Renovate opens weekly grouped PRs for direct Go dependencies, tool dependencies and GitHub Actions.

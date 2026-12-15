@@ -67,7 +67,7 @@ type DNSBackend interface {
 
 **`tsnet.Server.Close` is not safe after a failed `Up`.** It dereferences subsystems that only exist once the start sequence got far enough, so closing in that window panics with a nil pointer and buries the real error. `closeStarted` checks `ts.Sys() != nil` first.
 
-**Errors are one line plus a hint.** `cmd/errors.go` turns a `*net.OpError` on `listen` into "another process is already listening on …", and a permission error into a pointer at `--state-dir`. No stack traces: the reader is meant to fix the problem, not debug this program.
+**Errors are one line plus a hint.** `cmd/tailscale-socks/errors.go` turns a `*net.OpError` on `listen` into "another process is already listening on …", and a permission error into a pointer at `--state-dir`. No stack traces: the reader is meant to fix the problem, not debug this program.
 
 **Credentials never reach a log line.** `TS_AUTHKEY` and the state file are secrets. `config` prints everything else — it is made to be piped and `eval`'d.
 
