@@ -4,3 +4,10 @@
 /.env
 *.state
 /.tmp/
+/site/node_modules/
+/site/dist/
+/site/.astro/
+/site/public/install.sh
+/site/src/content/docs/guides/
+/site/src/content/docs/reference/
+/site/src/content/docs/project/
