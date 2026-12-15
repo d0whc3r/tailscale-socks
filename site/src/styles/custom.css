@@ -1,17 +1,790 @@
-/* Tailscale-inspired cool slate & indigo accent palette. */
-:root {
-  --sl-color-accent-low: #172554;
-  --sl-color-accent: #2563eb;
-  --sl-color-accent-high: #93c5fd;
-  --sl-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+/* Hallmark · shape: Bento Grid · genre: modern-minimal · theme: Cobalt (deal 1/3, seed userspace-tailscale-proxy-cli-9fe1·e1653e19·2026-12-15·r0) · redesign: full
+ * hero: Banner · nav: Starlight hairline bar · footer: statement · imagery: generated ASCII field and real CLI output · signature: live 8x16 ASCII loopback-to-tailnet traffic field
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, kept both light and dark modes for Starlight docs; restrained accent strictly under 5% in both modes */
+@import url("./tokens.css");
+@import url("./base.css");
+
+/* Map Starlight shell tokens to Cobalt tokens (light & dark). */
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  --sl-font: var(--font-body);
+  --sl-font-system: var(--font-body);
+  --sl-font-mono: var(--font-outlier);
+  --sl-font-system-mono: var(--font-outlier);
+
+  --sl-color-bg: var(--color-paper);
+  --sl-color-bg-nav: var(--color-paper);
+  --sl-color-bg-sidebar: var(--color-paper-2);
+  --sl-color-bg-inline-code: var(--color-paper-2);
+  --sl-color-bg-accent: var(--color-accent);
+
+  --sl-color-text: var(--color-ink);
+  --sl-color-text-accent: var(--color-accent);
+  --sl-color-text-invert: var(--color-accent-ink);
+  --sl-color-white: var(--color-ink);
+  --sl-color-gray-1: var(--color-ink);
+  --sl-color-gray-2: var(--color-ink-2);
+  --sl-color-gray-3: var(--color-muted);
+  --sl-color-gray-4: var(--color-rule-2);
+  --sl-color-gray-5: var(--color-rule);
+  --sl-color-gray-6: var(--color-paper-2);
+  --sl-color-black: var(--color-paper);
+
+  --sl-color-hairline-light: var(--color-rule);
+  --sl-color-hairline: var(--color-rule);
+  --sl-color-hairline-shade: var(--color-rule-2);
+
+  --sl-color-accent-low: var(--color-accent-wash);
+  --sl-color-accent: var(--color-accent);
+  --sl-color-accent-high: var(--color-accent-deep);
 }
 
-:root[data-theme='light'] {
-  --sl-color-accent-low: #dbeafe;
-  --sl-color-accent: #1d4ed8;
-  --sl-color-accent-high: #1e3a8a;
+/* Starlight header & docs chrome refinements. */
+header.header {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper);
 }
 
-.hero h1 {
-  letter-spacing: -0.025em;
+.site-title {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  gap: var(--space-sm);
+}
+
+.site-title img {
+  width: 28px;
+  height: 28px;
+}
+
+/* Remove hand-drawn macOS traffic-light dots and empty terminal titlebar (Floor 11). */
+.expressive-code .frame.is-terminal .header::before {
+  display: none;
+}
+
+.expressive-code .frame.is-terminal .header:not(:has(.title:not(:empty))) {
+  display: none;
+}
+
+.expressive-code .frame {
+  border-color: var(--color-rule-2);
+  box-shadow: none;
+}
+
+/* Starlight docs prose headings. */
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.sl-markdown-content h4 {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.sl-markdown-content h1 {
+  font-size: var(--text-display-s);
+}
+
+.sl-markdown-content h2 {
+  font-size: var(--text-xl);
+  padding-top: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.sl-markdown-content code:not(pre code) {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--space-2xs);
+  padding: var(--space-3xs) var(--space-2xs);
+  font-size: var(--text-xs);
+}
+
+.sl-markdown-content a {
+  text-decoration-color: var(--color-rule-2);
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content a:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+/* Let the splash landing page own full width without double padding. */
+[data-has-hero='false'] .main-pane,
+.ts-landing-host .sl-container {
+  max-width: none;
+}
+
+body:has(.ts-landing) .content-panel:has(#_top) {
+  display: none;
+}
+
+body:has(.ts-landing) .content-panel {
+  padding: 0;
+  border-top: 0;
+}
+
+body:has(.ts-landing) .sl-container {
+  max-width: none;
+  margin-inline: 0;
+}
+
+body:has(.ts-landing) main {
+  padding-bottom: 0;
+}
+
+/* Cobalt shared surface & control primitives. */
+.ts-container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.cut {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+
+@supports (corner-shape: bevel) {
+  .cut {
+    border-radius: var(--cut-l) var(--space-2xs) var(--cut-l) var(--space-2xs);
+    corner-shape: bevel round bevel round;
+  }
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-input);
+  background: var(--color-key-face);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-md);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-key);
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+
+.key:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-accent);
+}
+
+.key:active,
+.key.is-active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-key-press);
+}
+
+.key:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.key--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent-edge);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-key-accent);
+}
+
+.key--primary:hover {
+  border-color: var(--color-accent-deep);
+}
+
+/* 1. HERO (Banner posture, fits above 1280x800 fold). */
+.ts-hero {
+  position: relative;
+  overflow: clip;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding-block: var(--space-2xl) var(--space-xl);
+  min-height: min(640px, calc(100svh - 64px));
+  display: flex;
+  align-items: center;
+}
+
+.cobalt-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--color-glyph-1) 1px, transparent 1px);
+  background-size: var(--cell-w) var(--cell-h);
+}
+
+.cobalt-field__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ts-hero__inner {
+  position: relative;
+  z-index: var(--z-base);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: var(--space-xl);
+}
+
+.ts-hero__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.ts-hero__title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--display-weight);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+  max-width: 14ch;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.ts-hero__lead {
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+  max-width: 48ch;
+}
+
+.ts-install-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  background: var(--color-paper-2);
+  border-color: var(--color-rule-2);
+  max-width: 660px;
+}
+
+.ts-install-chip__code {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+  overflow-x: auto;
+  white-space: nowrap;
+  padding-block: var(--space-2xs);
+  background: transparent;
+}
+
+.ts-install-chip__copy {
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+  flex-shrink: 0;
+}
+
+.ts-install-chip__copy.is-copied,
+.ts-graphite__copy.is-copied {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.ts-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.ts-hero__legend {
+  justify-self: end;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  gap: var(--space-md);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+}
+
+.ts-hero__legend-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding-left: var(--space-md);
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+.ts-hero__legend-item:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.ts-hero__legend dt {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.ts-hero__legend dd {
+  margin: 0;
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sections rhythm. */
+.ts-section {
+  padding-block: var(--section-gap-s);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.ts-section--ruled {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.ts-section--tinted {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.ts-section__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+.ts-section__head h2 {
+  font-size: var(--text-section);
+  line-height: 1.06;
+  max-width: 22ch;
+}
+
+.ts-section__sub {
+  font-size: var(--text-md);
+  color: var(--color-ink-2);
+  max-width: 54ch;
+  justify-self: end;
+}
+
+.ts-section__sub code,
+.ts-spec-list code,
+.ts-doc-item code,
+.ts-close-band code {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--space-2xs);
+  padding: var(--space-3xs) var(--space-2xs);
+}
+
+/* 2. Before / After comparison. */
+.ts-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-columns);
+}
+
+.ts-compare__col {
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  box-shadow: var(--shadow-card);
+}
+
+.ts-compare__col--accent {
+  background: var(--color-accent-wash);
+  color: var(--color-ink);
+  border-color: var(--color-accent-2);
+}
+
+.ts-compare__col h3 {
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+
+.ts-spec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ts-spec-list li {
+  padding-block: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.ts-spec-list li:last-child {
+  padding-bottom: 0;
+}
+
+/* 3. API table + CLI output inspector. */
+.ts-table-wrap {
+  overflow-x: auto;
+  box-shadow: var(--shadow-card);
+  margin-bottom: var(--space-xl);
+}
+
+.ts-api-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+.ts-api-table thead th {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
+  background: var(--color-paper-2);
+  white-space: nowrap;
+}
+
+.ts-api-table tbody th,
+.ts-api-table tbody td {
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  vertical-align: top;
+}
+
+.ts-api-table tbody tr:last-child th,
+.ts-api-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ts-api-table tbody th {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.ts-api-table tbody td {
+  color: var(--color-ink-2);
+}
+
+.ts-api-table code {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ts-api-table__highlight {
+  background: var(--color-accent-wash);
+}
+
+.ts-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.ts-inspector__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.ts-inspector__caption {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.ts-inspector__caption code {
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+/* Sunken keycap tray + graphite code pane. */
+.ts-tray {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-3);
+}
+
+.ts-tray__key {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+}
+
+.ts-tray__key.is-active {
+  background: var(--color-accent);
+  border-color: var(--color-accent-edge);
+  color: var(--color-accent-ink);
+}
+
+.ts-quickstart {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.ts-graphite {
+  width: 100%;
+  background: var(--color-graphite);
+  color: var(--color-graphite-ink);
+  border-color: var(--color-graphite-rule);
+  overflow: hidden;
+}
+
+.ts-graphite__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--color-graphite-2);
+  border-bottom: var(--rule-hair) solid var(--color-graphite-rule);
+}
+
+.ts-graphite__filename {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-graphite-muted);
+}
+
+.ts-graphite__copy {
+  min-height: 32px;
+  padding: 0 var(--space-sm);
+  font-size: var(--text-xs);
+  background: var(--color-graphite);
+  color: var(--color-graphite-ink);
+  border-color: var(--color-graphite-rule);
+  box-shadow: none;
+}
+
+.ts-graphite__copy:hover {
+  transform: none;
+  border-color: var(--color-accent-2);
+}
+
+.ts-pre {
+  margin: 0;
+  padding: var(--space-lg);
+  overflow-x: auto;
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--color-graphite-ink);
+  background: transparent;
+}
+
+/* 5. Documentation directory + close band. */
+.ts-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin-bottom: var(--space-2xl);
+}
+
+.ts-doc-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-xl);
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.ts-doc-item:hover {
+  border-color: var(--color-accent);
+}
+
+.ts-doc-item:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 0.18em;
+}
+
+.ts-doc-item h3 {
+  font-size: var(--text-title);
+  color: var(--color-ink);
+}
+
+.ts-doc-item p {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  line-height: 1.55;
+}
+
+.ts-doc-item__path {
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  font-family: var(--font-outlier);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+}
+
+.ts-close-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  border-color: var(--color-rule-2);
+}
+
+.ts-close-band__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.ts-close-band__copy p {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.ts-close-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+/* Footer statement. */
+.ts-footer {
+  border-top: var(--rule-hair) solid var(--color-rule);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding-block: var(--space-xl);
+}
+
+.ts-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.ts-footer__brand {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--text-lg);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-ink);
+}
+
+.ts-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+
+.ts-footer__links a {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  text-decoration-color: var(--color-rule-2);
+}
+
+.ts-footer__links a:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+}
+
+/* Responsive breakpoints. */
+@media (max-width: 60rem) {
+  .cobalt-field__canvas {
+    opacity: 0.22;
+  }
+
+  .ts-hero__inner,
+  .ts-section__head,
+  .ts-compare,
+  .ts-doc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ts-section__sub {
+    justify-self: start;
+  }
+
+  .ts-hero__legend {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 40rem) {
+  .ts-hero {
+    padding-block: var(--space-xl);
+    min-height: auto;
+  }
+
+  .ts-install-chip {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ts-hero__legend {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .ts-hero__legend-item {
+    padding-left: 0;
+    border-left: 0;
+    padding-top: var(--space-xs);
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .ts-hero__legend-item:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
 }

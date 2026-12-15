@@ -1,0 +1,416 @@
+---
+import AsciiField from './AsciiField.astro';
+
+const installCmd = 'curl -fsSL https://d0whc3r.github.io/tailscale-socks/install.sh | sh';
+
+const quickstartTabs = [
+  {
+    id: 'run',
+    label: 'Run and use',
+    filename: 'shell: direct',
+    code: `# First run prints a login URL (or set TS_AUTHKEY for unattended login)
+tailscale-socks
+
+# Reach peers over SOCKS5, HTTP, or DNS
+curl --socks5-hostname 127.0.0.1:1080 http://peer.tailnet.ts.net/
+curl --proxy http://127.0.0.1:8080    http://peer.tailnet.ts.net/
+dig @127.0.0.1 -p 5354 peer.tailnet.ts.net`,
+  },
+  {
+    id: 'service',
+    label: 'Background service',
+    filename: 'zsh: service helpers',
+    code: `ts_install          # register service, enable autostart, start it
+ts_status           # service state, listener probes, node summary
+ts_proxy on         # export proxy variables in this shell`,
+  },
+  {
+    id: 'exit-node',
+    label: 'Exit node',
+    filename: 'shell: routing',
+    code: `# Route outbound traffic through the best available exit node
+tailscale-socks --exit-node auto
+
+# Inspect what this node can reach without starting listeners
+tailscale-socks status`,
+  },
+];
+
+const inspectTabs = [
+  {
+    id: 'status',
+    label: 'tailscale-socks status',
+    output: `node:     ts-proxy.tailnet.ts.net (Running)
+addrs:    100.64.0.12, fd7a:115c:a1e0::12
+tailnet:  example.ts.net (MagicDNS suffix tailnet.ts.net)
+state:    ~/.config/tailscale-socks/ts-proxy
+dns:      accept=true
+routes:   accept=true
+exit node: exit-fra.tailnet.ts.net online=true
+exit node candidates:
+  - exit-fra.tailnet.ts.net (online=true)
+  - exit-iad.tailnet.ts.net (online=true)
+subnet routers:
+  - gateway.tailnet.ts.net -> 10.20.0.0/16`,
+  },
+  {
+    id: 'config',
+    label: 'tailscale-socks config',
+    output: `TSPROXY_HOSTNAME='ts-proxy'
+TSPROXY_STATE_DIR='~/.config/tailscale-socks/ts-proxy'
+TSPROXY_SOCKS5='127.0.0.1:1080'
+TSPROXY_HTTP='127.0.0.1:8080'
+TSPROXY_DNS='127.0.0.1:5354'
+TSPROXY_EXIT_NODE='off'
+TSPROXY_EXIT_NODE_ALLOW_LAN='false'
+TSPROXY_ACCEPT_ROUTES='true'
+TSPROXY_ACCEPT_DNS='true'
+TSPROXY_VERBOSE='false'`,
+  },
+];
+---
+
+<div class="ts-landing not-content">
+  <!-- 1. HERO (Banner posture + live ASCII traffic field) -->
+  <section class="ts-hero" aria-labelledby="hero-title">
+    <AsciiField />
+    <div class="ts-container ts-hero__inner">
+      <div class="ts-hero__copy">
+        <h1 id="hero-title" class="ts-hero__title">
+          Tailnet access from any local app.
+        </h1>
+        <p class="ts-hero__lead">
+          One userspace WireGuard binary opens SOCKS5, HTTP and DNS on loopback.
+        </p>
+
+        <div class="ts-install-chip cut">
+          <code class="ts-install-chip__code" id="hero-install-cmd">{installCmd}</code>
+          <button
+            type="button"
+            class="key ts-install-chip__copy"
+            data-copy-target="hero-install-cmd"
+            aria-label="Copy install command"
+          >
+            Copy
+          </button>
+        </div>
+
+        <div class="ts-hero__actions">
+          <a href="/tailscale-socks/guides/proxies/" class="key key--primary">
+            Explore the guides
+          </a>
+          <a href="/tailscale-socks/reference/flags/" class="key">
+            Parameters and flags
+          </a>
+        </div>
+      </div>
+
+      <dl class="ts-hero__legend cut" aria-label="Default loopback listeners">
+        <div class="ts-hero__legend-item">
+          <dt>SOCKS5</dt>
+          <dd><code>127.0.0.1:1080</code></dd>
+        </div>
+        <div class="ts-hero__legend-item">
+          <dt>HTTP</dt>
+          <dd><code>127.0.0.1:8080</code></dd>
+        </div>
+        <div class="ts-hero__legend-item">
+          <dt>DNS</dt>
+          <dd><code>127.0.0.1:5354</code></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 2. PLATFORMS & BEFORE/AFTER -->
+  <section class="ts-section ts-section--ruled" aria-labelledby="platforms-title">
+    <div class="ts-container">
+      <div class="ts-section__head">
+        <h2 id="platforms-title">Userspace by design, zero privileges required.</h2>
+        <p class="ts-section__sub">
+          Unpacks into <code>~/.local/bin</code> on macOS and Linux, or <code>~/bin</code> on Windows. No installer wizard, no kernel TUN interface, no system DNS takeover.
+        </p>
+      </div>
+
+      <div class="ts-compare">
+        <div class="ts-compare__col cut">
+          <h3>System VPN client</h3>
+          <ul class="ts-spec-list">
+            <li>Requires root or administrator privileges to install</li>
+            <li>Creates a kernel TUN device and modifies host routing tables</li>
+            <li>Rewrites system-wide DNS resolvers for every process</li>
+            <li>One global daemon shared across the whole machine</li>
+          </ul>
+        </div>
+        <div class="ts-compare__col ts-compare__col--accent cut">
+          <h3>tailscale-socks</h3>
+          <ul class="ts-spec-list">
+            <li>Runs WireGuard in-process via <code>tsnet</code> as an unprivileged user</li>
+            <li>Exposes opt-in loopback ports only; host routing stays untouched</li>
+            <li>Resolves MagicDNS and split DNS inside the proxy and on port <code>5354</code></li>
+            <li>Registers per-user services on <code>launchd</code>, <code>systemd</code> and Task Scheduler</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. THREE LOCAL FRONT DOORS (API table + live CLI output) -->
+  <section class="ts-section" aria-labelledby="doors-title">
+    <div class="ts-container">
+      <div class="ts-section__head">
+        <h2 id="doors-title">Three local front doors, one tailnet node.</h2>
+        <p class="ts-section__sub">
+          Every listener binds to <code>127.0.0.1</code> by default and can be disabled individually by passing an empty address.
+        </p>
+      </div>
+
+      <div class="ts-table-wrap cut">
+        <table class="ts-api-table">
+          <thead>
+            <tr>
+              <th scope="col">Front door</th>
+              <th scope="col">Default listen</th>
+              <th scope="col">Protocol</th>
+              <th scope="col">Behaviour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="ts-api-table__highlight">
+              <th scope="row">SOCKS5</th>
+              <td><code>127.0.0.1:1080</code></td>
+              <td><code>socks5h://</code></td>
+              <td>TCP into the tailnet with names resolved on the tailnet side so MagicDNS, split DNS and exit-node DNS work.</td>
+            </tr>
+            <tr>
+              <th scope="row">HTTP proxy</th>
+              <td><code>127.0.0.1:8080</code></td>
+              <td><code>HTTP / CONNECT</code></td>
+              <td>Forward proxy for HTTPS tunnels and plain absolute-URI requests, with pooled tailnet connections and hop-by-hop header stripping.</td>
+            </tr>
+            <tr>
+              <th scope="row">DNS</th>
+              <td><code>127.0.0.1:5354</code></td>
+              <td><code>UDP + TCP</code></td>
+              <td>Answers MagicDNS, split-DNS domains and exit-node resolvers without root privileges and without mDNS collision on 5353.</td>
+            </tr>
+            <tr>
+              <th scope="row">Service helpers</th>
+              <td><code>ts_install</code></td>
+              <td><code>zsh</code></td>
+              <td>Background lifecycle across <code>launchd</code> on macOS, <code>systemd</code> on Linux and Task Scheduler on Windows.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ts-inspector">
+        <div class="ts-inspector__bar">
+          <div class="ts-tray" role="tablist" aria-label="CLI output examples">
+            {inspectTabs.map((tab, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class={`key ts-tray__key ${idx === 0 ? 'is-active' : ''}`}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-controls={`inspect-panel-${tab.id}`}
+                id={`inspect-tab-${tab.id}`}
+                data-tab-group="inspect"
+                data-tab-target={`inspect-panel-${tab.id}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <p class="ts-inspector__caption">Real output format from <code>tailscale-socks</code></p>
+        </div>
+
+        <div class="ts-graphite cut">
+          {inspectTabs.map((tab, idx) => (
+            <div
+              id={`inspect-panel-${tab.id}`}
+              role="tabpanel"
+              aria-labelledby={`inspect-tab-${tab.id}`}
+              hidden={idx !== 0}
+              data-panel-group="inspect"
+            >
+              <pre class="ts-pre"><code>{tab.output}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. QUICK START (Keycap switcher on sunken tray + graphite pane) -->
+  <section class="ts-section ts-section--tinted" aria-labelledby="quickstart-title">
+    <div class="ts-container">
+      <div class="ts-section__head">
+        <h2 id="quickstart-title">Quick start</h2>
+        <p class="ts-section__sub">
+          Start interactively in one shell, register a background user service, or route outbound traffic through an exit node.
+        </p>
+      </div>
+
+      <div class="ts-quickstart">
+        <div class="ts-tray" role="tablist" aria-label="Quick start workflows">
+          {quickstartTabs.map((tab, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class={`key ts-tray__key ${idx === 0 ? 'is-active' : ''}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`qs-panel-${tab.id}`}
+              id={`qs-tab-${tab.id}`}
+              data-tab-group="quickstart"
+              data-tab-target={`qs-panel-${tab.id}`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="ts-graphite cut">
+          {quickstartTabs.map((tab, idx) => (
+            <div
+              id={`qs-panel-${tab.id}`}
+              role="tabpanel"
+              aria-labelledby={`qs-tab-${tab.id}`}
+              hidden={idx !== 0}
+              data-panel-group="quickstart"
+            >
+              <div class="ts-graphite__header">
+                <span class="ts-graphite__filename">{tab.filename}</span>
+                <button
+                  type="button"
+                  class="key ts-graphite__copy"
+                  data-copy-target={`qs-code-${tab.id}`}
+                  aria-label={`Copy ${tab.label} commands`}
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="ts-pre"><code id={`qs-code-${tab.id}`}>{tab.code}</code></pre>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DOCUMENTATION DIRECTORY + INSTALL CLOSE -->
+  <section class="ts-section" aria-labelledby="docs-title">
+    <div class="ts-container">
+      <div class="ts-section__head">
+        <h2 id="docs-title">Documentation</h2>
+        <p class="ts-section__sub">
+          Generated directly from the repository Markdown so GitHub, release archives and this site stay in sync.
+        </p>
+      </div>
+
+      <div class="ts-doc-grid">
+        <a href="/tailscale-socks/guides/proxies/" class="ts-doc-item cut">
+          <h3>The three front doors</h3>
+          <p>How SOCKS5, HTTP and DNS work, and how a hostname becomes a tailnet connection.</p>
+          <span class="ts-doc-item__path">guides/proxies</span>
+        </a>
+        <a href="/tailscale-socks/guides/routing/" class="ts-doc-item cut">
+          <h3>Exit nodes, subnet routers and DNS</h3>
+          <p>Route traffic through exit nodes, reach subnet routers and configure tailnet DNS.</p>
+          <span class="ts-doc-item__path">guides/routing</span>
+        </a>
+        <a href="/tailscale-socks/reference/flags/" class="ts-doc-item cut">
+          <h3>Parameters and configuration</h3>
+          <p>Every CLI flag, alias, environment variable and <code>.env</code> precedence rule.</p>
+          <span class="ts-doc-item__path">reference/flags</span>
+        </a>
+        <a href="/tailscale-socks/reference/architecture/" class="ts-doc-item cut">
+          <h3>Architecture and security</h3>
+          <p>Loopback-only defaults, credential handling, threat model and Go package layout.</p>
+          <span class="ts-doc-item__path">reference/architecture</span>
+        </a>
+      </div>
+
+      <div class="ts-close-band cut">
+        <div class="ts-close-band__copy">
+          <h3>Keep binary and shell helpers current</h3>
+          <p>
+            Update in place with <code>tailscale-socks upgrade</code>, or inspect the source and release checksums on GitHub.
+          </p>
+        </div>
+        <div class="ts-close-band__actions">
+          <a href="/tailscale-socks/guides/service/" class="key key--primary">
+            Run as a service
+          </a>
+          <a href="https://github.com/d0whc3r/tailscale-socks" class="key">
+            View on GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER STATEMENT -->
+  <footer class="ts-footer">
+    <div class="ts-container ts-footer__inner">
+      <p class="ts-footer__brand">tailscale-socks</p>
+      <nav class="ts-footer__links" aria-label="Footer navigation">
+        <a href="/tailscale-socks/guides/proxies/">Guides</a>
+        <a href="/tailscale-socks/reference/flags/">Flags</a>
+        <a href="/tailscale-socks/reference/troubleshooting/">Troubleshooting</a>
+        <a href="/tailscale-socks/project/security/">Security</a>
+        <a href="/tailscale-socks/project/contributing/">Contributing</a>
+        <a href="https://github.com/d0whc3r/tailscale-socks">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Copy keycaps
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const targetId = btn.dataset.copyTarget;
+      if (!targetId) return;
+      const el = document.getElementById(targetId);
+      const text = el?.textContent?.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('is-copied');
+        window.setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('is-copied');
+        }, 1600);
+      } catch {
+        // Fallback if clipboard API is unavailable
+        btn.textContent = 'Select';
+      }
+    });
+  });
+
+  // Tab switchers (Quick start & CLI Inspector)
+  document.querySelectorAll<HTMLButtonElement>('[data-tab-group]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const group = tab.dataset.tabGroup;
+      const targetId = tab.dataset.tabTarget;
+      if (!group || !targetId) return;
+
+      document
+        .querySelectorAll<HTMLButtonElement>(`[data-tab-group="${group}"]`)
+        .forEach((other) => {
+          const active = other === tab;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+      document
+        .querySelectorAll<HTMLElement>(`[data-panel-group="${group}"]`)
+        .forEach((panel) => {
+          panel.hidden = panel.id !== targetId;
+        });
+    });
+  });
+</script>

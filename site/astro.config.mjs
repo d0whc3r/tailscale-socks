@@ -8,6 +8,35 @@ export default defineConfig({
     starlight({
       title: 'tailscale-socks',
       description: 'Reach your tailnet from any local app, without installing Tailscale on the machine.',
+      logo: {
+        src: './src/assets/logo.svg',
+        alt: 'tailscale-socks',
+      },
+      favicon: '/favicon.svg',
+      head: [
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'preconnect',
+            href: 'https://fonts.googleapis.com',
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'preconnect',
+            href: 'https://fonts.gstatic.com',
+            crossorigin: true,
+          },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'stylesheet',
+            href: 'https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap',
+          },
+        },
+      ],
       social: [
         {
           icon: 'github',

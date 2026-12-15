@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="tailscale-socks logo">
+  <!-- Cut-corner graphite plate matching Cobalt bevel geometry -->
+  <path d="M12 2H56C59.3137 2 62 4.68629 62 8V52L52 62H8C4.68629 62 2 59.3137 2 56V12L12 2Z" fill="#171b26" stroke="#334155" stroke-width="2"/>
+  <!-- Three local front-door channels (SOCKS5, HTTP, DNS) converging into the userspace node -->
+  <path d="M13 20H21L27 29" stroke="#64748b" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M13 32H26" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="square"/>
+  <path d="M13 44H21L27 35" stroke="#64748b" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <!-- Local port pins -->
+  <rect x="10" y="18" width="4" height="4" fill="#94a3b8"/>
+  <rect x="10" y="30" width="4" height="4" fill="#dbeafe"/>
+  <rect x="10" y="42" width="4" height="4" fill="#94a3b8"/>
+  <!-- Userspace tsnet core -->
+  <path d="M29 24H35L39 28V36L35 40H29L25 36V28L29 24Z" fill="#2563eb"/>
+  <rect x="30" y="30" width="4" height="4" fill="#f8fafc"/>
+  <!-- Tailnet mesh egress -->
+  <path d="M39 32H45" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="square"/>
+  <circle cx="48" cy="20" r="2.75" fill="#64748b"/>
+  <circle cx="55" cy="20" r="2.75" fill="#475569"/>
+  <circle cx="48" cy="32" r="3" fill="#93c5fd"/>
+  <circle cx="55" cy="32" r="2.75" fill="#64748b"/>
+  <circle cx="48" cy="44" r="2.75" fill="#64748b"/>
+  <circle cx="55" cy="44" r="2.75" fill="#475569"/>
+</svg>
