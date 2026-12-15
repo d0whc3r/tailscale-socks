@@ -165,7 +165,7 @@ TSPROXY_VERBOSE='false'`,
         </p>
       </div>
 
-      <div class="ts-table-wrap cut">
+      <div class="ts-table-wrap cut" role="region" aria-label="Default local front doors" tabindex="0">
         <table class="ts-api-table">
           <thead>
             <tr>
@@ -213,6 +213,7 @@ TSPROXY_VERBOSE='false'`,
                 role="tab"
                 class={`key ts-tray__key ${idx === 0 ? 'is-active' : ''}`}
                 aria-selected={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? 0 : -1}
                 aria-controls={`inspect-panel-${tab.id}`}
                 id={`inspect-tab-${tab.id}`}
                 data-tab-group="inspect"
@@ -231,6 +232,7 @@ TSPROXY_VERBOSE='false'`,
               id={`inspect-panel-${tab.id}`}
               role="tabpanel"
               aria-labelledby={`inspect-tab-${tab.id}`}
+              tabindex="0"
               hidden={idx !== 0}
               data-panel-group="inspect"
             >
@@ -260,6 +262,7 @@ TSPROXY_VERBOSE='false'`,
               role="tab"
               class={`key ts-tray__key ${idx === 0 ? 'is-active' : ''}`}
               aria-selected={idx === 0 ? 'true' : 'false'}
+              tabindex={idx === 0 ? 0 : -1}
               aria-controls={`qs-panel-${tab.id}`}
               id={`qs-tab-${tab.id}`}
               data-tab-group="quickstart"
@@ -276,6 +279,7 @@ TSPROXY_VERBOSE='false'`,
               id={`qs-panel-${tab.id}`}
               role="tabpanel"
               aria-labelledby={`qs-tab-${tab.id}`}
+              tabindex="0"
               hidden={idx !== 0}
               data-panel-group="quickstart"
             >
@@ -364,10 +368,13 @@ TSPROXY_VERBOSE='false'`,
       </nav>
     </div>
   </footer>
+  <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
 </div>
 
 <script>
-  // Copy keycaps
+  const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+
+  // Copy keycaps with screen-reader announcement
   document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const targetId = btn.dataset.copyTarget;
@@ -380,37 +387,61 @@ TSPROXY_VERBOSE='false'`,
         const orig = btn.textContent;
         btn.textContent = 'Copied';
         btn.classList.add('is-copied');
+        if (copyStatus) copyStatus.textContent = 'Command copied to clipboard';
         window.setTimeout(() => {
           btn.textContent = orig;
           btn.classList.remove('is-copied');
+          if (copyStatus) copyStatus.textContent = '';
         }, 1600);
       } catch {
-        // Fallback if clipboard API is unavailable
         btn.textContent = 'Select';
+        if (copyStatus) copyStatus.textContent = 'Clipboard unavailable';
       }
     });
   });
 
-  // Tab switchers (Quick start & CLI Inspector)
+  // WAI-ARIA tab switchers (click + roving tabindex + ArrowLeft/ArrowRight/Home/End)
+  const activateTab = (tab: HTMLButtonElement, moveFocus: boolean) => {
+    const group = tab.dataset.tabGroup;
+    const targetId = tab.dataset.tabTarget;
+    if (!group || !targetId) return;
+
+    document
+      .querySelectorAll<HTMLButtonElement>(`[data-tab-group="${group}"]`)
+      .forEach((other) => {
+        const active = other === tab;
+        other.classList.toggle('is-active', active);
+        other.setAttribute('aria-selected', active ? 'true' : 'false');
+        other.tabIndex = active ? 0 : -1;
+      });
+
+    document
+      .querySelectorAll<HTMLElement>(`[data-panel-group="${group}"]`)
+      .forEach((panel) => {
+        panel.hidden = panel.id !== targetId;
+      });
+
+    if (moveFocus) tab.focus();
+  };
+
   document.querySelectorAll<HTMLButtonElement>('[data-tab-group]').forEach((tab) => {
-    tab.addEventListener('click', () => {
+    tab.addEventListener('click', () => activateTab(tab, false));
+    tab.addEventListener('keydown', (e) => {
       const group = tab.dataset.tabGroup;
-      const targetId = tab.dataset.tabTarget;
-      if (!group || !targetId) return;
-
-      document
-        .querySelectorAll<HTMLButtonElement>(`[data-tab-group="${group}"]`)
-        .forEach((other) => {
-          const active = other === tab;
-          other.classList.toggle('is-active', active);
-          other.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-
-      document
-        .querySelectorAll<HTMLElement>(`[data-panel-group="${group}"]`)
-        .forEach((panel) => {
-          panel.hidden = panel.id !== targetId;
-        });
+      if (!group) return;
+      const tabs = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(`[data-tab-group="${group}"]`)
+      );
+      const idx = tabs.indexOf(tab);
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        activateTab(tabs[nextIdx], true);
+      }
     });
   });
 </script>

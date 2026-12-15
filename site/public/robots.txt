@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://d0whc3r.github.io/tailscale-socks/sitemap-index.xml
