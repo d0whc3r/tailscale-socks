@@ -34,6 +34,30 @@ install_file() {
   return 1
 }
 
+verify_checksum() {
+  file=$1
+  name=$2
+  sums=$3
+  expected=$(awk -v target="$name" '
+    {
+      fname = $2
+      sub(/^\*/, "", fname)
+      if (fname == target) { print tolower($1); exit }
+    }
+  ' "$sums")
+  [ -n "$expected" ] || die "$name is not listed in SHA256SUMS.txt"
+
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual=$(sha256sum "$file" | awk '{print tolower($1)}')
+  elif command -v shasum >/dev/null 2>&1; then
+    actual=$(shasum -a 256 "$file" | awk '{print tolower($1)}')
+  else
+    die 'cannot verify checksum: neither sha256sum nor shasum is installed'
+  fi
+
+  [ "$actual" = "$expected" ] || die "$name does not match SHA256SUMS.txt"
+}
+
 kernel=$(uname -s) || die 'cannot identify the operating system'
 case $kernel in
   Darwin)
@@ -80,6 +104,9 @@ trap 'rm -rf "$stage"' EXIT
 
 curl -fsSL "$TSPROXY_BASE_URL/$archive" -o "$stage/$archive" ||
   die "cannot download $archive"
+curl -fsSL "$TSPROXY_BASE_URL/SHA256SUMS.txt" -o "$stage/SHA256SUMS.txt" ||
+  die 'cannot download SHA256SUMS.txt'
+verify_checksum "$stage/$archive" "$archive" "$stage/SHA256SUMS.txt"
 
 case $archive in
   *.zip)

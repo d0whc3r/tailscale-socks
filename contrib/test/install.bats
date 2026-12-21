@@ -40,6 +40,14 @@ make_assets() {
   if command -v zip > /dev/null 2>&1; then
     (cd "$stage" && zip -qr "$assets/tailscale-socks-windows-amd64.zip" .)
   fi
+  (
+    cd "$assets"
+    if command -v sha256sum > /dev/null 2>&1; then
+      sha256sum tailscale-socks-* > SHA256SUMS.txt
+    else
+      shasum -a 256 tailscale-socks-* > SHA256SUMS.txt
+    fi
+  )
 }
 
 # The runner is whatever CI happens to be, so every test says which kernel and
@@ -162,5 +170,25 @@ stub_uname() {
   run "$installer"
   [ "$status" -ne 0 ]
   [[ "$output" == *"no release binary for aarch64"* ]]
+  [ ! -e "$TSPROXY_BIN_DIR/tailscale-socks" ]
+}
+
+@test "installer fails when SHA256SUMS.txt is missing" {
+  stub_uname Darwin
+  rm "$assets/SHA256SUMS.txt"
+
+  run "$installer"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"cannot download SHA256SUMS.txt"* ]]
+  [ ! -e "$TSPROXY_BIN_DIR/tailscale-socks" ]
+}
+
+@test "installer rejects an archive whose checksum does not match" {
+  stub_uname Darwin
+  printf '0000000000000000000000000000000000000000000000000000000000000000  tailscale-socks-darwin-universal.tar.gz\n' > "$assets/SHA256SUMS.txt"
+
+  run "$installer"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"tailscale-socks-darwin-universal.tar.gz does not match SHA256SUMS.txt"* ]]
   [ ! -e "$TSPROXY_BIN_DIR/tailscale-socks" ]
 }
